@@ -204,5 +204,9 @@ export const CONFIG = {
     pointRadius: 1.6, // raggio in pixel CSS dei punti mostrati con ?debug=points
     // Ogni quanto aggiornare il numero degli fps: più lungo = numero più stabile e leggibile.
     fpsSampleTime: 0.5, // s
+    // Il criterio "aligned" si misura solo sul volo assestato: dopo l'esplosione lo stormo è
+    // disordinato apposta (chiesto dopo aver scritto il criterio) e impiega qualche secondo
+    // a ricompattarsi. Decisione di Saverio del 6/12/2026.
+    alignedSettleTime: 5, // s dall'inizio del volo libero
   },
 };

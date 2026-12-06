@@ -1,7 +1,9 @@
 // debug.js: pannello di misura attivo solo con ?debug nell'indirizzo.
 // Mostra gli fps e i numeri che servono a verificare i criteri di accettazione:
-//   1. gruppo unico    → "alignment": quanto lo stormo vola nella stessa direzione (0..1)
-//   2. mai fuori       → "edge rescues": quante volte la rete rigida ha riportato dentro qualcuno
+//   1. gruppo unico    → "alignment": quanto lo stormo vola nella stessa direzione (0..1),
+//                        contato solo sul volo assestato (da alignedSettleTime dopo l'esplosione)
+//   2. mai fuori       → "edge rescues": quante volte la rete rigida ha riportato dentro qualcuno,
+//                        diviso per stato del ciclo (explode, flight, gather) per capire quando succede
 //   3. ritmo variabile → fase in corso e secondi rimasti; ogni cambio scritto in Console
 // e quelli del ciclo del logo: stato, secondi rimasti, cornacchie agganciate, durata dell'ultimo gather.
 //
@@ -26,6 +28,9 @@ export function createDebugPanel(rhythm, ink, paper) {
     minAlignment: 1, // la direzione comune più bassa vista nel campione
     alignedFrames: 0, // da quando è partito: frame con direzione comune sopra la soglia
     totalFrames: 0,
+    // Edge rescues divisi per stato: si confronta il contatore dello stormo con quello del frame prima.
+    lastEscapes: 0,
+    escapesByState: { explode: 0, flight: 0, gather: 0 },
     previousMode: rhythm.mode,
     previousDuration: rhythm.duration,
     lastGather: '–', // durata e agganciate dell'ultimo gather, es. "2.9 s, 96%"
@@ -39,9 +44,16 @@ export function updateDebugPanel(panel, dt, flock, rhythm, formation) {
   const alignment = flock.stats.polarization;
   panel.elapsed += dt;
   panel.frames++;
-  // I criteri della Fase 3 valgono per lo stormo libero: durante logo ed esplosione
-  // le cornacchie non volano insieme apposta, e falserebbero la misura.
-  if (formation.state === 'flight') {
+  // Gli edge rescues nati in questo frame vanno allo stato in corso (solo questi tre muovono lo stormo).
+  const newEscapes = flock.stats.escapes - panel.lastEscapes;
+  panel.lastEscapes = flock.stats.escapes;
+  if (newEscapes > 0 && formation.state in panel.escapesByState) {
+    panel.escapesByState[formation.state] += newEscapes;
+  }
+
+  // I criteri della Fase 3 valgono per lo stormo libero e già ricompattato: durante logo ed
+  // esplosione, e nei primi secondi del volo, le cornacchie non volano insieme apposta.
+  if (formation.state === 'flight' && formation.stateTime >= CONFIG.debug.alignedSettleTime) {
     panel.totalFrames++;
     if (alignment > ALIGNED_THRESHOLD) panel.alignedFrames++;
     if (alignment < panel.minAlignment) panel.minAlignment = alignment;
@@ -87,8 +99,10 @@ export function updateDebugPanel(panel, dt, flock, rhythm, formation) {
       ? `${((100 * formation.lockedCount) / flock.count).toFixed(0)}%`
       : '–'}   last gather ${panel.lastGather}`,
     `alignment ${alignment.toFixed(2)} (min ${panel.minAlignment.toFixed(2)})`,
-    `aligned > ${ALIGNED_THRESHOLD}: ${alignedShare.toFixed(0)}% of flight`,
+    `aligned > ${ALIGNED_THRESHOLD}: ${alignedShare.toFixed(0)}% of settled flight`,
     `isolated ${flock.stats.isolated}   edge rescues ${flock.stats.escapes}`,
+    `  rescues explode ${panel.escapesByState.explode}  flight ${panel.escapesByState.flight}` +
+      `  gather ${panel.escapesByState.gather}`,
     `phase ${rhythm.mode} ${rhythm.timeLeft.toFixed(1)} s left`,
   ];
   panel.width = 0; // testi nuovi: la larghezza va rimisurata
