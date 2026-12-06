@@ -10,7 +10,16 @@
 
 export const CONFIG = {
   // Numero di cornacchie dello stormo = numero di punti del logo da raggiungere.
-  boidCount: 800,
+  // Si decide una volta all'apertura, in base all'area della hero: areaPerBoid px² per cornacchia,
+  // tra min e max. Perché: su un telefono 800 cornacchie con il loro spazio personale occupano più
+  // dello schermo intero, lo stormo preme sui bordi e il calcolo pesa troppo.
+  // Misura del 6/12/2026 (Edge, finestra stretta 466×749, in volo): con 436 cornacchie invece
+  // di 800 il lavoro per frame scende da 15-26 ms a 6-10 ms. Da un portatile in su restano 800.
+  flockSize: {
+    max: 800,
+    min: 300, // sotto questo numero il logo ricomposto non si riconosce più
+    areaPerBoid: 800, // px²: 390×844 → circa 410 cornacchie
+  },
 
   logo: {
     url: 'assets/logo.svg',
@@ -19,6 +28,57 @@ export const CONFIG = {
     sampleHeight: 240,
     // Un pixel conta come "logo" se è coperto almeno per metà (alfa da 0 a 255).
     alphaThreshold: 128,
+  },
+
+  // Ciclo logo ↔ stormo (formation.js). All'apertura il logo è fermo, poi esplode nello stormo.
+  formation: {
+    introDuration: 1.5, // s, quanto resta fermo il logo all'apertura
+    explodeDuration: 1, // s, durata dell'esplosione prima del volo libero
+    // Velocità iniziale delle cornacchie che schizzano via dal centro del logo,
+    // ± una frazione a caso: non partono tutte insieme come un cerchio perfetto.
+    explodeSpeed: 144, // px/s
+    explodeSpeedVariation: 0.4,
+    // Angolo casuale intorno alla direzione "dal centro verso fuori" (radianti, ampiezza totale).
+    explodeSpread: 6.28, // 2π = giro completo: direzione del tutto casuale
+    growTime: 0.6, // s, le cornacchie crescono da invisibili a misura piena
+    imageFadeTime: 0.3, // s, il logo statico (<img>) sfuma via (e riappare alla fine di shrink)
+
+    // Volo libero tra un'esplosione e il ritorno al logo (dal secondo ciclo): durata casuale,
+    // abbastanza lunga per vedere almeno una calma e uno scatto.
+    flightDuration: { min: 15, max: 25 }, // s
+    // Il primo volo dopo l'apertura è più corto: chi arriva sul sito vede subito il ciclo completo.
+    firstFlightDuration: { min: 6, max: 8 }, // s
+
+    // Ritorno al logo GRANDE (gather). Alto bigLogoRatio × lato corto dello schermo.
+    bigLogoRatio: 0.5,
+    // Altezza del centro del logo grande, come frazione dell'altezza della hero (0,5 = a metà).
+    bigLogoCenterY: 0.5,
+    // Il logo grande non deve coprire il nome: se il suo bordo basso arriva a meno di
+    // bigLogoTitleGap dal titolo, sale; se salendo arriverebbe a meno di bigLogoTopMargin
+    // dal bordo alto, diventa più piccolo. Perché: sul telefono il centro della hero cade
+    // proprio sul nome (misura del 6/12/2026 a 489×749: logo 252-497 px, nome 442-483 px).
+    bigLogoTitleGap: 16, // px
+    bigLogoTopMargin: 24, // px
+    // Misura delle cornacchie nel logo grande: piena (1) se il logo è alto almeno
+    // bigCrowFullSizeHeight, più piccola in proporzione (mai sotto bigCrowMinScale).
+    // Sul telefono il logo grande è basso e cornacchie a misura piena farebbero una macchia.
+    bigCrowFullSizeHeight: 700, // px
+    bigCrowMinScale: 0.35,
+    gatherMaxTime: 4, // s, poi chi non è arrivato viene portato al suo punto lo stesso
+    gatherRampTime: 1, // s, il richiamo del logo cresce da 0 a pieno, le regole dello stormo calano
+    gatherMaxSpeed: 260, // px/s, velocità massima durante il gather
+    arriveMaxSteer: 900, // px/s², quanto può sterzare e frenare verso il suo punto
+    // Rapidità della correzione verso il punto (1/s): 6 = la velocità giusta in circa 1/6 di secondo.
+    arriveGain: 6,
+    slowRadius: 80, // px, da qui in poi la cornacchia rallenta per non superare il punto
+    lockRadius: 6, // px, più vicina di così la cornacchia si "aggancia" al punto e si ferma
+    lockedShare: 0.95, // il gather finisce quando è agganciata questa frazione dello stormo
+    // Quanto in fretta una cornacchia agganciata scivola sul punto esatto (per secondo):
+    // 8 = in circa mezzo secondo ha fatto quasi tutta la strada.
+    snapRate: 8,
+    holdBigDuration: 3, // s, il logo grande di cornacchie resta fermo
+    shrinkDuration: 1.2, // s, il logo grande si rimpicciolisce fino al posto dell'<img>
+    holdDuration: 3, // s, l'<img> resta visibile prima della prossima esplosione
   },
 
   // Le tre regole dello stormo (Reynolds): ogni cornacchia guarda solo le vicine.
@@ -106,7 +166,9 @@ export const CONFIG = {
 
     // Battito d'ali: più veloce vola, più in fretta batte le ali.
     flapMinFrequency: 2.5, // battiti al secondo alla velocità minima
-    flapMaxFrequency: 7, // battiti al secondo alla velocità di scatto
+    // Battiti al secondo alla velocità di scatto. Con 7 le sagome sembravano tremare (soprattutto
+    // nel ritorno al logo, dove la velocità è quasi al massimo); le cornacchie vere battono circa 3-4 volte.
+    flapMaxFrequency: 4.5,
     flapAmplitude: 0.85, // 0 = ali ferme, 1 = ali che si chiudono del tutto
     // Sotto questa velocità la cornacchia plana: ali aperte e ferme.
     // È più bassa della velocità massima in calma, così in calma molte planano.
@@ -142,5 +204,9 @@ export const CONFIG = {
     pointRadius: 1.6, // raggio in pixel CSS dei punti mostrati con ?debug=points
     // Ogni quanto aggiornare il numero degli fps: più lungo = numero più stabile e leggibile.
     fpsSampleTime: 0.5, // s
+    // Il criterio "aligned" si misura solo sul volo assestato: dopo l'esplosione lo stormo è
+    // disordinato apposta (chiesto dopo aver scritto il criterio) e impiega qualche secondo
+    // a ricompattarsi. Decisione di Saverio del 6/12/2026.
+    alignedSettleTime: 5, // s dall'inizio del volo libero
   },
 };
