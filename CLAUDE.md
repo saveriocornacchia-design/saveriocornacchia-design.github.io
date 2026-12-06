@@ -45,15 +45,13 @@ murmuration/              # cartella sul PC; su GitHub il repo è saveriocornacc
 │   ├── gather.js         # ritorno al logo: logo grande, punti assegnati, forza arrive e aggancio
 │   ├── scroll.js         # dissolvenza dello stormo allo scroll
 │   └── gallery.js        # animazioni delle card (IntersectionObserver)
-├── data/
-│   └── projects.js       # elenco dei progetti mostrati in galleria
 ├── assets/
 │   ├── logo.svg          # fornito da Saverio, non modificarlo
 │   ├── logo-lockup.svg   # cornacchia + monogramma + nome, testo in tracciati (tools/text_to_paths.py)
 │   ├── fonts/            # Inter Regular e Medium in woff2 + licenza OFL, ospitati in locale
 │   ├── favicon/          # icone generate dal logo + site.webmanifest
 │   ├── og-image.png      # anteprima 1200×630 per WhatsApp/LinkedIn
-│   └── screenshots/      # immagini dei progetti
+│   └── screenshots/      # anteprime dei progetti, 1600×1000, senza dati personali
 └── tools/                # script usati una tantum per generare asset (non usati dal sito)
 ```
 
@@ -82,7 +80,11 @@ Poi aprire http://localhost:8000. Per fermare il server: `Ctrl+C` nel terminale.
 `--bind 127.0.0.1` rende il server raggiungibile solo da questo PC: senza, sarebbe aperto a tutta la rete Wi-Fi e Windows chiederebbe di aprire il firewall.
 
 - Contatore fps: aggiungere `?debug` all'URL (http://localhost:8000/?debug).
-- Mobile: DevTools di Chrome (F12) → icona dispositivo → profilo "Mid-tier mobile" con CPU throttling 4×.
+- Browser delle prove: Microsoft Edge. Strumenti di sviluppo con Ctrl+Maiusc+I (su molti portatili F12 non funziona).
+- Spuntare "Disable cache" nella scheda Rete: senza, Edge può usare i file JS vecchi.
+- Mobile: emulazione dispositivo (Ctrl+Maiusc+M) → limitazione "fascia media" (CPU 4×), poi ricaricare:
+  il numero di cornacchie si decide all'apertura della pagina.
+- JavaScript disattivato: Ctrl+Maiusc+P → "Disabilita JavaScript", poi ricaricare: logo fermo e galleria completa.
 - Telefono vero: solo sul sito online, dopo la pubblicazione su GitHub Pages. Il server locale non si apre alla rete Wi-Fi.
 - Ciclo del logo più frequente per le prove: `?debug&flight=3` (volo libero di 3 s invece di 15-25 s).
 - Reduced motion: DevTools → Rendering → "Emulate CSS prefers-reduced-motion: reduce".
@@ -110,6 +112,7 @@ Poi aprire http://localhost:8000. Per fermare il server: `Ctrl+C` nel terminale.
 
 ## Privacy
 - La galleria mostra **solo screenshot e descrizione** dei progetti.
+- Le card sono scritte in `index.html`. Una card entra solo quando c'è il suo screenshot: niente card vuote o finte.
 - **Nessun link** ad app che contengono dati personali o di famiglia.
 - Gli screenshot non devono mostrare nomi, email, numeri di telefono, indirizzi, foto di persone o dati reali: usare dati finti o oscurarli.
 - Nel repo **mai** chiavi API, token, file `.env` o dati personali. Il sito è statico e non ne ha bisogno.

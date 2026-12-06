@@ -1,6 +1,6 @@
 /* gallery.css: griglia e card dei progetti.
-   Le animazioni delle card arriveranno nella Fase 5: qui c'è solo l'aspetto statico,
-   che deve funzionare anche senza JavaScript. */
+   L'aspetto statico funziona anche senza JavaScript; l'animazione di entrata vale solo
+   quando gallery.js ha aggiunto la classe .gallery__list--animated. */
 
 .gallery {
   max-width: var(--max-width);
@@ -54,6 +54,73 @@
 
 .card__text {
   color: var(--muted);
+}
+
+/* ---------- Card raggiungibili con Tab ---------- */
+/* Card senza link (tabindex="0"): il bordo del focus segue gli angoli arrotondati */
+.card:focus-visible {
+  border-radius: var(--radius);
+}
+
+/* Card con link: nel codice il link è solo il titolo, ma il suo ::after copre tutta la card,
+   così si può cliccare ovunque. Il focus si disegna sul ::after, cioè intorno alla card intera. */
+.card {
+  position: relative; /* riferimento per il ::after del link */
+}
+
+.card__link {
+  text-decoration: none;
+}
+
+.card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.card__link:hover {
+  text-decoration: underline;
+}
+
+/* Niente doppio bordo: al posto dell'outline sul titolo c'è quello intorno alla card */
+.card__link:focus-visible {
+  outline: none;
+}
+
+.card__link:focus-visible::after {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- Entrata delle card (gallery.js) ---------- */
+.gallery__list {
+  --card-duration: 600ms; /* durata dell'entrata */
+  --card-shift: 1.5rem;   /* da quanto più in basso arriva la card */
+}
+
+/* Nascoste solo se JavaScript ha preparato l'animazione: senza JS restano visibili */
+.gallery__list--animated .card {
+  opacity: 0;
+  transform: translateY(var(--card-shift));
+  /* --delay lo scrive gallery.js: le card che entrano insieme arrivano una dopo l'altra */
+  transition:
+    opacity var(--card-duration) ease-out var(--delay, 0ms),
+    transform var(--card-duration) ease-out var(--delay, 0ms);
+}
+
+.gallery__list--animated .card--visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Meno animazioni richieste (anche se attivato dopo l'apertura): card subito visibili, ferme */
+@media (prefers-reduced-motion: reduce) {
+  .gallery__list--animated .card {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* Schermi larghi: un po' più di respiro ai lati */

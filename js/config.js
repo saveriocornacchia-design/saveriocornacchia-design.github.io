@@ -194,6 +194,19 @@ export const CONFIG = {
     solidPart: 0.6,
   },
 
+  // Dissolvenza dello stormo allo scroll (scroll.js).
+  scroll: {
+    // Lo stormo sparisce del tutto quando la pagina è scesa di questa frazione dell'altezza
+    // della hero: 0,5 = a metà, prima che la galleria occupi lo schermo.
+    fadeDistance: 0.5,
+  },
+
+  // Entrata delle card della galleria (gallery.js). Durata e spostamento sono in gallery.css.
+  gallery: {
+    revealThreshold: 0.15, // la card entra quando ne è visibile almeno il 15%
+    stagger: 120, // ms tra una card e la successiva quando entrano insieme
+  },
+
   canvas: {
     // Gli schermi ad alta densità hanno 2, 3 o più pixel fisici per pixel CSS.
     // Oltre 2 la differenza non si vede, ma il lavoro per il telefono cresce molto.

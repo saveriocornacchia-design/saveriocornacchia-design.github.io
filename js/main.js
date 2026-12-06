@@ -17,6 +17,8 @@ import {
   createCrowLook, advanceWings, drawFlock, drawLogoPoints, createVeilGradient, drawTextVeils,
 } from './renderer.js';
 import { createDebugPanel, updateDebugPanel, drawDebugPanel } from './debug.js';
+import { createScrollFade } from './scroll.js';
+import { animateGallery } from './gallery.js';
 
 const MAX_TEST_BOIDS = 5000; // limite di ?boids=, per non bloccare il browser per un errore di battitura
 const MAX_TEST_FLIGHT = 600; // s, limite di ?flight=
@@ -40,6 +42,9 @@ const title = document.querySelector('.hero__title');
 const veiledTexts = document.querySelectorAll('.hero__title, .hero__tagline, .hero__cue');
 // SQRT2: l'ellisse che contiene un rettangolo ha i semiassi √2 volte i mezzi lati.
 const SQRT2 = Math.SQRT2;
+
+// La galleria non dipende dallo stormo: le sue animazioni partono anche se il canvas non c'è.
+animateGallery(document.querySelector('.gallery__list'));
 
 start().catch((error) => {
   // Se qualcosa va storto la pagina resta comunque leggibile: logo statico e galleria sono HTML.
@@ -94,11 +99,12 @@ function startFlock(ctx, logoPoints, boidCount) {
   measureLogo(formation);
   resetFormation(formation, flock, look); // si parte dal logo fermo
 
-  // L'animazione gira solo se tutte e tre le condizioni sono vere.
+  // L'animazione gira solo se tutte e quattro le condizioni sono vere.
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let motionAllowed = !reducedMotion.matches; // chi ha chiesto meno animazioni vede il logo statico
   let pageVisible = !document.hidden; // scheda del browser in primo piano
   let heroVisible = true; // la hero è almeno in parte sullo schermo
+  let flockVisible = true; // lo stormo non è ancora sfumato del tutto con lo scroll
 
   let frameId = 0; // 0 = loop fermo
   let lastTime = 0; // 0 = primo frame dopo una partenza: nessun tempo trascorso
@@ -131,9 +137,9 @@ function startFlock(ctx, logoPoints, boidCount) {
     }
   }
 
-  // Accende o spegne il loop in base alle tre condizioni.
+  // Accende o spegne il loop in base alle quattro condizioni.
   function updateRunning() {
-    const shouldRun = motionAllowed && pageVisible && heroVisible;
+    const shouldRun = motionAllowed && pageVisible && heroVisible && flockVisible;
     if (shouldRun && frameId === 0) {
       lastTime = 0; // alla ripresa il primo passo è zero: niente balzo in avanti
       frameId = requestAnimationFrame(frame);
@@ -165,6 +171,12 @@ function startFlock(ctx, logoPoints, boidCount) {
     heroVisible = entries[0].isIntersecting;
     updateRunning();
   }).observe(hero);
+
+  // Allo scroll lo stormo sfuma (scroll.js): quando è del tutto trasparente, pausa.
+  flockVisible = createScrollFade(canvas, hero, (visible) => {
+    flockVisible = visible;
+    updateRunning();
+  });
 
   // Il canvas cambia misura (finestra ridimensionata, telefono ruotato): nuova risoluzione
   // e nuovi limiti per stormo e punto guida, così nessuno resta fuori dallo schermo.
