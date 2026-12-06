@@ -18,6 +18,7 @@ import {
 } from './renderer.js';
 import { createDebugPanel, updateDebugPanel, drawDebugPanel } from './debug.js';
 import { createScrollFade } from './scroll.js';
+import { animateGallery } from './gallery.js';
 
 const MAX_TEST_BOIDS = 5000; // limite di ?boids=, per non bloccare il browser per un errore di battitura
 const MAX_TEST_FLIGHT = 600; // s, limite di ?flight=
@@ -41,6 +42,9 @@ const title = document.querySelector('.hero__title');
 const veiledTexts = document.querySelectorAll('.hero__title, .hero__tagline, .hero__cue');
 // SQRT2: l'ellisse che contiene un rettangolo ha i semiassi √2 volte i mezzi lati.
 const SQRT2 = Math.SQRT2;
+
+// La galleria non dipende dallo stormo: le sue animazioni partono anche se il canvas non c'è.
+animateGallery(document.querySelector('.gallery__list'));
 
 start().catch((error) => {
   // Se qualcosa va storto la pagina resta comunque leggibile: logo statico e galleria sono HTML.

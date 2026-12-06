@@ -201,6 +201,12 @@ export const CONFIG = {
     fadeDistance: 0.5,
   },
 
+  // Entrata delle card della galleria (gallery.js). Durata e spostamento sono in gallery.css.
+  gallery: {
+    revealThreshold: 0.15, // la card entra quando ne è visibile almeno il 15%
+    stagger: 120, // ms tra una card e la successiva quando entrano insieme
+  },
+
   canvas: {
     // Gli schermi ad alta densità hanno 2, 3 o più pixel fisici per pixel CSS.
     // Oltre 2 la differenza non si vede, ma il lavoro per il telefono cresce molto.
