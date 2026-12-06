@@ -67,14 +67,45 @@
       <h2 id="projects-title" class="gallery__title">Projects</h2>
 
       <ul class="gallery__list">
-        <!-- Card segnaposto: nella Fase 5 le card verranno generate da data/projects.js.
-             Regola privacy: solo screenshot e descrizione, nessun link ad app con dati personali. -->
+        <!-- Un progetto = un <li>. Una card entra solo quando c'è il suo screenshot in assets/screenshots/.
+             Regola privacy: solo screenshot e descrizione, nessun link ad app con dati personali o di famiglia.
+             Card con link (progetto pubblico): il link è sul titolo e copre tutta la card (.card__link).
+             Card senza link: tabindex="0" per raggiungerla con Tab, aria-labelledby per leggerne il titolo. -->
         <li>
           <article class="card">
-            <div class="card__media" aria-hidden="true"></div>
+            <div class="card__media">
+              <img src="assets/screenshots/murmuration.png" width="1600" height="1000" loading="lazy"
+                   alt="Hundreds of stylized crows flying as a flock around the name Saverio Cornacchia.">
+            </div>
             <div class="card__body">
-              <h3 class="card__title">Murmuration</h3>
+              <h3 class="card__title">
+                <a class="card__link" href="https://github.com/saveriocornacchia-design/saveriocornacchia-design.github.io">Murmuration</a>
+              </h3>
               <p class="card__text">This site. The logo bursts into hundreds of crows, which flock across the screen and then reassemble it. Plain HTML, CSS and JavaScript.</p>
+            </div>
+          </article>
+        </li>
+        <li>
+          <article class="card" tabindex="0" aria-labelledby="project-swimquest">
+            <div class="card__media">
+              <img src="assets/screenshots/swimquest.png" width="1600" height="1000" loading="lazy"
+                   alt="A white wave between two lane ropes, above the name SwimQuest.">
+            </div>
+            <div class="card__body">
+              <h3 class="card__title" id="project-swimquest">SwimQuest</h3>
+              <p class="card__text">A swim training app for a young swimmer.</p>
+            </div>
+          </article>
+        </li>
+        <li>
+          <article class="card" tabindex="0" aria-labelledby="project-logo">
+            <div class="card__media">
+              <img src="assets/screenshots/logo.png" width="1600" height="1000" loading="lazy"
+                   alt="The SC logo: a faceted crow next to the SC monogram and the name Saverio Cornacchia.">
+            </div>
+            <div class="card__body">
+              <h3 class="card__title" id="project-logo">Personal logo</h3>
+              <p class="card__text">From a drawing of a crow to an SVG mark.</p>
             </div>
           </article>
         </li>

@@ -56,6 +56,43 @@
   color: var(--muted);
 }
 
+/* ---------- Card raggiungibili con Tab ---------- */
+/* Card senza link (tabindex="0"): il bordo del focus segue gli angoli arrotondati */
+.card:focus-visible {
+  border-radius: var(--radius);
+}
+
+/* Card con link: nel codice il link è solo il titolo, ma il suo ::after copre tutta la card,
+   così si può cliccare ovunque. Il focus si disegna sul ::after, cioè intorno alla card intera. */
+.card {
+  position: relative; /* riferimento per il ::after del link */
+}
+
+.card__link {
+  text-decoration: none;
+}
+
+.card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.card__link:hover {
+  text-decoration: underline;
+}
+
+/* Niente doppio bordo: al posto dell'outline sul titolo c'è quello intorno alla card */
+.card__link:focus-visible {
+  outline: none;
+}
+
+.card__link:focus-visible::after {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
 /* ---------- Entrata delle card (gallery.js) ---------- */
 .gallery__list {
   --card-duration: 600ms; /* durata dell'entrata */
