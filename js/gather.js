@@ -54,15 +54,25 @@ export function applyGatherForces(formation, flock, dt) {
   }
 }
 
-/** Logo grande: alto bigLogoRatio × lato corto dello schermo, con le proporzioni dell'<img>. */
+/**
+ * Logo grande: alto bigLogoRatio × lato corto dello schermo, con le proporzioni dell'<img>,
+ * centrato nella hero ma sempre sopra il nome (vedi bigLogoTitleGap in config.js).
+ */
 export function measureBigLogo(formation, flock) {
-  const height = F.bigLogoRatio * Math.min(flock.width, flock.height);
+  let height = F.bigLogoRatio * Math.min(flock.width, flock.height);
+  // Il bordo basso si ferma sopra il nome: se serve, il logo sale.
+  const bottom = Math.min(
+    flock.height * F.bigLogoCenterY + height / 2,
+    formation.titleTop - F.bigLogoTitleGap,
+  );
+  // Se salendo esce dall'alto, rimpicciolisce invece di coprire il nome.
+  height = Math.max(Math.min(height, bottom - F.bigLogoTopMargin), 0);
   const aspect = formation.height > 0 ? formation.width / formation.height : 1;
   const width = height * aspect;
   formation.bigWidth = width;
   formation.bigHeight = height;
   formation.bigLeft = flock.width / 2 - width / 2;
-  formation.bigTop = flock.height * F.bigLogoCenterY - height / 2;
+  formation.bigTop = bottom - height;
   // Sul telefono il logo grande è piccolo: cornacchie a misura piena diventerebbero una macchia.
   formation.bigCrowScale = Math.min(1, Math.max(F.bigCrowMinScale, height / F.bigCrowFullSizeHeight));
 }

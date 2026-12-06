@@ -52,8 +52,13 @@ export const CONFIG = {
     // Ritorno al logo GRANDE (gather). Alto bigLogoRatio × lato corto dello schermo.
     bigLogoRatio: 0.5,
     // Altezza del centro del logo grande, come frazione dell'altezza della hero (0,5 = a metà).
-    // Se il logo grande copre troppo nome e sottotitolo, si regola qui.
     bigLogoCenterY: 0.5,
+    // Il logo grande non deve coprire il nome: se il suo bordo basso arriva a meno di
+    // bigLogoTitleGap dal titolo, sale; se salendo arriverebbe a meno di bigLogoTopMargin
+    // dal bordo alto, diventa più piccolo. Perché: sul telefono il centro della hero cade
+    // proprio sul nome (misura del 6/12/2026 a 489×749: logo 252-497 px, nome 442-483 px).
+    bigLogoTitleGap: 16, // px
+    bigLogoTopMargin: 24, // px
     // Misura delle cornacchie nel logo grande: piena (1) se il logo è alto almeno
     // bigCrowFullSizeHeight, più piccola in proporzione (mai sotto bigCrowMinScale).
     // Sul telefono il logo grande è basso e cornacchie a misura piena farebbero una macchia.

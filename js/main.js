@@ -35,6 +35,7 @@ const flightRange = testFlight > 0
 const canvas = document.querySelector('.hero__canvas');
 const hero = document.querySelector('.hero');
 const logoImage = document.querySelector('.hero__logo');
+const title = document.querySelector('.hero__title');
 // Testi che devono restare leggibili: dietro ognuno c'è un velo che schiarisce le cornacchie.
 const veiledTexts = document.querySelectorAll('.hero__title, .hero__tagline, .hero__cue');
 // SQRT2: l'ellisse che contiene un rettangolo ha i semiassi √2 volte i mezzi lati.
@@ -202,11 +203,15 @@ function measureVeils(veils) {
 }
 
 // Riquadro dell'<img> del logo sul canvas, in pixel CSS: lì si posano le cornacchie.
+// Misura anche dove comincia il nome, che il logo grande non deve coprire.
 // Come per i veli, si chiama solo quando qualcosa cambia misura.
 function measureLogo(formation) {
   const canvasBox = canvas.getBoundingClientRect();
   const box = logoImage.getBoundingClientRect();
-  setLogoBox(formation, box.left - canvasBox.left, box.top - canvasBox.top, box.width, box.height);
+  const titleTop = title.getBoundingClientRect().top - canvasBox.top;
+  setLogoBox(
+    formation, box.left - canvasBox.left, box.top - canvasBox.top, box.width, box.height, titleTop,
+  );
 }
 
 // Adatta la risoluzione interna del canvas alla sua misura sullo schermo.

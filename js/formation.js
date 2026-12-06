@@ -51,6 +51,8 @@ export function createFormation(
     top: 0,
     width: 0,
     height: 0,
+    // Bordo alto del nome (<h1>) sul canvas: il logo grande resta sopra. Infinity = nessun limite.
+    titleTop: Infinity,
     // Riquadro del logo grande, ricalcolato a ogni frame dalla misura dello schermo.
     bigLeft: 0,
     bigTop: 0,
@@ -77,12 +79,16 @@ export function createFormation(
   };
 }
 
-/** Nuova posizione o misura dell'<img> (resize, font caricato, telefono ruotato). */
-export function setLogoBox(formation, left, top, width, height) {
+/**
+ * Nuova posizione o misura dell'<img> (resize, font caricato, telefono ruotato).
+ * titleTop: bordo alto del nome, che il logo grande non deve coprire.
+ */
+export function setLogoBox(formation, left, top, width, height, titleTop) {
   formation.left = left;
   formation.top = top;
   formation.width = width;
   formation.height = height;
+  formation.titleTop = titleTop;
 }
 
 /** Riparte da capo: logo fermo, cornacchie invisibili sui suoi punti. */
