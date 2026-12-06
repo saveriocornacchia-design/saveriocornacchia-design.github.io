@@ -27,8 +27,10 @@
   --muted: #555555;   /* testo secondario: contrasto 6.7:1 su --paper (WCAG AA richiede 4.5:1) */
   --line: #D6D6D6;    /* bordi sottili */
 
-  /* Colore d'accento: lo sceglie Saverio. Per ora è un grigio segnaposto. */
-  --accent: #555555;
+  /* Colore d'accento scelto da Saverio: blu cobalto. Usato poco, solo per focus e passaggi
+     del mouse. Contrasto 6.5:1 su --paper e 7.2:1 sul bianco delle card (WCAG AA richiede 4.5:1).
+     Provati e scartati prima: blu petrolio scuro #0B4A55 (sembrava nero) e blu petrolio #14606E. */
+  --accent: #2350B8;
 
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 
@@ -93,7 +95,7 @@ a {
 
 /* Focus sempre visibile per chi naviga con la tastiera (mai outline: none senza alternativa) */
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -181,7 +183,7 @@ a {
 }
 
 .hero__cue:hover {
-  color: var(--ink);
+  color: var(--accent);
 }
 
 /* ---------- Piè di pagina ---------- */
