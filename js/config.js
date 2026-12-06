@@ -10,7 +10,16 @@
 
 export const CONFIG = {
   // Numero di cornacchie dello stormo = numero di punti del logo da raggiungere.
-  boidCount: 800,
+  // Si decide una volta all'apertura, in base all'area della hero: areaPerBoid px² per cornacchia,
+  // tra min e max. Perché: su un telefono 800 cornacchie con il loro spazio personale occupano più
+  // dello schermo intero, lo stormo preme sui bordi e il calcolo pesa troppo.
+  // Misura del 6/12/2026 (Edge, finestra stretta 466×749, in volo): con 436 cornacchie invece
+  // di 800 il lavoro per frame scende da 15-26 ms a 6-10 ms. Da un portatile in su restano 800.
+  flockSize: {
+    max: 800,
+    min: 300, // sotto questo numero il logo ricomposto non si riconosce più
+    areaPerBoid: 800, // px²: 390×844 → circa 410 cornacchie
+  },
 
   logo: {
     url: 'assets/logo.svg',

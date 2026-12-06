@@ -3,7 +3,7 @@
 //
 // Indirizzi speciali per le prove:
 //   ?debug             → pannello con fps e misure dei criteri di accettazione
-//   ?debug&boids=1500  → cambia il numero di cornacchie (test di carico)
+//   ?debug&boids=1500  → numero di cornacchie fisso invece di quello scelto dall'area (test di carico)
 //   ?debug&flight=3    → volo libero di 3 s invece di 15-25 s: il ciclo del logo si vede più spesso
 //   ?debug=points      → vista della Fase 2: i punti del logo, senza stormo
 
@@ -24,9 +24,8 @@ const MAX_TEST_FLIGHT = 600; // s, limite di ?flight=
 const params = new URLSearchParams(window.location.search);
 const debug = params.has('debug');
 const showPoints = params.get('debug') === 'points';
-const boidCount = debug && params.has('boids')
-  ? parseCount(params.get('boids'), CONFIG.boidCount)
-  : CONFIG.boidCount;
+// Numero di cornacchie chiesto con ?debug&boids=N; 0 = sceglierlo in base all'area della hero.
+const requestedBoids = debug && params.has('boids') ? parseCount(params.get('boids'), 0) : 0;
 // Durata del volo libero: fissa con ?debug&flight=N, altrimenti quella casuale di config.js.
 const testFlight = debug && params.has('flight') ? parseSeconds(params.get('flight')) : 0;
 const flightRange = testFlight > 0
@@ -51,17 +50,28 @@ async function start() {
   const ctx = canvas?.getContext('2d');
   if (!ctx) return;
 
+  const boidCount = requestedBoids || chooseBoidCount();
   if (showPoints) {
-    await showLogoPoints(ctx);
+    await showLogoPoints(ctx, boidCount);
     return;
   }
   // Un punto del logo per ogni cornacchia. Se il logo non si carica, l'errore arriva al catch
   // in alto: niente animazione, resta il logo statico.
   const logo = await sampleLogoPoints(CONFIG.logo.url, boidCount, CONFIG.logo);
-  startFlock(ctx, logo.points);
+  startFlock(ctx, logo.points, boidCount);
 }
 
-function startFlock(ctx, logoPoints) {
+// Quante cornacchie in base all'area della hero (vedi flockSize in config.js).
+// Si decide una volta sola: se poi lo schermo cambia (telefono ruotato) il numero resta,
+// perché cambiarlo vorrebbe dire ricampionare il logo e ricreare lo stormo a metà volo.
+function chooseBoidCount() {
+  const { min, max, areaPerBoid } = CONFIG.flockSize;
+  const { width, height } = canvas.getBoundingClientRect();
+  const count = Math.round((width * height) / areaPerBoid);
+  return Math.min(Math.max(count, min), max);
+}
+
+function startFlock(ctx, logoPoints, boidCount) {
   // Colori letti una volta sola dal CSS: la palette resta definita solo in base.css.
   const styles = getComputedStyle(document.documentElement);
   const ink = styles.getPropertyValue('--ink').trim();
@@ -213,8 +223,8 @@ function resizeCanvas(canvasElement, ctx) {
 }
 
 // ?debug=points: i punti del logo esattamente sopra il logo statico (vista della Fase 2).
-async function showLogoPoints(ctx) {
-  const logo = await sampleLogoPoints(CONFIG.logo.url, CONFIG.boidCount, CONFIG.logo);
+async function showLogoPoints(ctx, boidCount) {
+  const logo = await sampleLogoPoints(CONFIG.logo.url, boidCount, CONFIG.logo);
   const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
   // Il logo statico diventa tenue, così i punti si distinguono
   logoImage.style.opacity = '0.15';
