@@ -167,3 +167,4 @@ Regole:
 - Non passare alla fase successiva senza il "avanti" di Saverio.
 - Non proporre, preparare o aggiungere progetti al sito senza che Saverio abbia lanciato `/nuovo-progetto`.
 - Non modificare a mano le pagine in `projects/*/index.html`: sono generate.
+- Non chiudere issue, non fare merge e non cancellare rami senza un ok esplicito di Saverio nella sessione corrente, anche in auto mode.
