@@ -120,6 +120,25 @@ Poi aprire http://localhost:8000. Per fermare il server: `Ctrl+C` nel terminale.
 - Nel repo **mai** chiavi API, token, file `.env` o dati personali. Il sito è statico e non ne ha bisogno.
 - Prima di ogni commit controllare con `git status` e `git diff --staged` cosa si sta per pubblicare.
 
+## Aggiungere un progetto
+Il sito è l'archivio dei progetti personali di Saverio. Ogni progetto ha una cartella
+`projects/<slug>/` con `project.json` (testi in inglese, screenshot con alt, link facoltativo);
+pagina di dettaglio, card in `index.html` e anteprima `og.png` li genera `tools/build_projects.py`.
+Le pagine generate non si modificano a mano: si cambiano i dati o il modello e si rilancia lo script.
+
+Regole:
+- Un progetto entra nel sito **solo quando Saverio lancia `/nuovo-progetto`**
+  (comando in `.claude/commands/nuovo-progetto.md`). Claude non propone, non prepara e non
+  aggiunge progetti di sua iniziativa, nemmeno quando finisce un lavoro in un altro repo.
+- Entra solo un progetto **senza dati personali o aziendali**: nei testi, negli screenshot e nei link.
+- **Nessun link ad app con dati personali.** Il link esterno si mette solo se il progetto è pubblico.
+- Saverio controlla ogni screenshot per la privacy prima del commit; Claude non lo dà per buono da solo.
+- I testi li scrive Saverio in italiano; Claude li traduce in inglese e li salva solo dopo l'approvazione.
+- Ramo `progetto-<slug>`, PR con titolo `Progetto: <titolo>`, merge squash come per le fasi.
+- Criteri prima della PR: script rilanciato senza modifiche (`git status` pulito), Console e Rete
+  senza errori, navigazione da tastiera, pagina completa senza JavaScript, Lighthouse mobile ≥ 95
+  nelle quattro categorie (misura definitiva sul sito online dopo il merge).
+
 ## Accessibilità
 - Ogni immagine ha un `alt` descrittivo in inglese. Le immagini solo decorative hanno `alt=""`.
 - Il canvas è decorativo (`aria-hidden="true"`). Il contenuto equivalente (nome, logo, titolo `<h1>`) è nell'HTML.
@@ -146,3 +165,5 @@ Poi aprire http://localhost:8000. Per fermare il server: `Ctrl+C` nel terminale.
 - Non salvare bozze (es. modifiche a CLAUDE.md) senza approvazione esplicita.
 - Se trovi modifiche che non hai fatto tu, fermati e chiedi prima di sovrascriverle o ripristinarle.
 - Non passare alla fase successiva senza il "avanti" di Saverio.
+- Non proporre, preparare o aggiungere progetti al sito senza che Saverio abbia lanciato `/nuovo-progetto`.
+- Non modificare a mano le pagine in `projects/*/index.html`: sono generate.
