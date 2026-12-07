@@ -80,6 +80,7 @@
 }
 
 .card__link:hover {
+  color: var(--accent);
   text-decoration: underline;
 }
 
@@ -89,7 +90,7 @@
 }
 
 .card__link:focus-visible::after {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 

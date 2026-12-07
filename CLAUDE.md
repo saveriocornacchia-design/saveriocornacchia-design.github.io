@@ -22,7 +22,9 @@ Spiegare solo i comandi non ancora usati in questo progetto; per quelli già usa
 - Canvas 2D. Passare a WebGL **solo** se un benchmark misura meno di 50 fps con 800 boid, e documentare la misura nella PR.
 - Obiettivo: 60 fps su smartphone di fascia media.
 - Rispettare `prefers-reduced-motion`: niente stormo animato, logo mostrato statico, transizioni ridotte al minimo.
-- Palette monocroma coerente col logo, con un solo colore d'accento definito nella variabile CSS `--accent` in `css/base.css`. Il colore lo sceglie Saverio: non inventarlo.
+- Palette monocroma coerente col logo, con un solo colore d'accento definito nella variabile CSS `--accent` in `css/base.css`:
+  blu cobalto `#2350B8`, scelto da Saverio (contrasto 6.5:1). Si usa solo per focus e passaggi del mouse:
+  non cambiarlo né usarlo in altri punti senza la sua approvazione.
 
 ## Struttura delle cartelle
 ```
